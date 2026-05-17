@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lestarify — Cetak Biru Sistem Filtrasi Air</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Fraunces', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f0fdf4; }
+
+    .navbar-glass {
+      background: rgba(248,250,249,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(16,185,129,0.12);
+    }
+
+    /* Document card */
+    .doc-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(16,185,129,0.12);
+      box-shadow: 0 8px 48px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    /* Document header */
+    .doc-header {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #047857 80%, #059669 100%);
+      position: relative; overflow: hidden;
+    }
+    .doc-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Material checklist */
+    .material-row {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .material-row:hover { background: #f0fdf4; transform: translateX(4px); }
+    .material-row input[type="checkbox"]:checked + .material-label {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    /* Custom checkbox */
+    input[type="checkbox"] { appearance: none; -webkit-appearance: none; }
+    .check-box {
+      width: 22px; height: 22px;
+      border-radius: 7px;
+      border: 2px solid #d1fae5;
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .check-box.checked {
+      background: #059669;
+      border-color: #059669;
+    }
+    .check-box .checkmark { display: none; }
+    .check-box.checked .checkmark { display: block; }
+
+    /* Step cards */
+    .step-card {
+      transition: all 0.25s ease;
+    }
+    .step-card:hover {
+      transform: translateX(6px);
+      box-shadow: 0 6px 24px rgba(16,185,129,0.1);
+    }
+
+    /* Step number */
+    .step-num {
+      background: linear-gradient(135deg, #059669, #047857);
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      color: white;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(5,150,105,0.3);
+    }
+
+    /* Connector line between steps */
+    .step-connector {
+      width: 2px;
+      background: linear-gradient(to bottom, #d1fae5, #a7f3d0);
+      margin-left: 19px;
+      height: 20px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      background: linear-gradient(90deg, #059669, #34d399);
+      border-radius: 999px;
+      transition: width 0.8s ease;
+    }
+
+    /* Buttons */
+    .btn-primary-full {
+      background: linear-gradient(135deg, #059669, #047857);
+      transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary-full::after {
+      content: '';
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+    .btn-primary-full:hover::after { left: 100%; }
+    .btn-primary-full:hover { box-shadow: 0 8px 32px rgba(5,150,105,0.4); transform: translateY(-1px); }
+    .btn-primary-full:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: white;
+      border: 2px solid #d1fae5;
+      color: #047857;
+      transition: all 0.25s ease;
+    }
+    .btn-secondary:hover {
+      border-color: #10b981;
+      background: #ecfdf5;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(16,185,129,0.12);
+    }
+
+    /* Efficiency badge */
+    .eff-badge {
+      background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(5,150,105,0.08));
+      border: 1.5px solid rgba(16,185,129,0.25);
+    }
+
+    /* Warning / note box */
+    .note-box {
+      background: #fefce8;
+      border: 1.5px solid #fde68a;
+    }
+
+    /* Fade in */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp 0.6s ease forwards; }
+    .delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .delay-3 { animation-delay: 0.3s; opacity: 0; }
+    .delay-4 { animation-delay: 0.4s; opacity: 0; }
+    .delay-5 { animation-delay: 0.5s; opacity: 0; }
+
+    /* Print styles */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .doc-card { box-shadow: none; border: 1px solid #e5e7eb; }
+      nav { display: none; }
+    }
+
+    /* Badge */
+    .badge-green {
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      color: #047857;
+    }
+
+    /* Cost table */
+    .cost-row:nth-child(even) { background: #f9fafb; }
+    .cost-row:last-child { background: #ecfdf5; font-weight: 600; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ═══════════════════ NAVBAR ═══════════════════ -->
+  <nav class="navbar-glass fixed top-0 left-0 right-0 z-50 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-md">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-emerald-800 text-xl tracking-tight">Lestarify</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-6">
+          <a href="index.html" class="text-sm font-medium text-gray-600 hover:text-emerald-700 transition-colors">Beranda</a>
+          <a href="chat.html" class="text-sm font-medium text-gray-600 hover:text-emerald-700 transition-colors">Chat AI</a>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="hidden md:flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 font-medium px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Print
+          </button>
+          <a href="chat.html" class="text-sm font-medium text-gray-600 hover:text-emerald-700 transition-colors px-3 py-2 rounded-xl hover:bg-gray-50 flex items-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Kembali ke Chat</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════ PAGE CONTENT ═══════════════════ -->
+  <div class="pt-24 pb-16 px-4">
+    <div class="max-w-3xl mx-auto">
+
+      <!-- Breadcrumb -->
+      <div class="fade-in flex items-center gap-2 text-xs text-gray-400 mb-6 no-print">
+        <a href="index.html" class="hover:text-emerald-600 transition-colors">Beranda</a>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        <a href="chat.html" class="hover:text-emerald-600 transition-colors">Chat AI</a>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        <span class="text-emerald-700 font-medium">Cetak Biru</span>
+      </div>
+
+      <!-- ═══ DOCUMENT CARD ═══ -->
+      <div class="doc-card rounded-3xl overflow-hidden fade-in delay-1">
+
+        <!-- Document Header / Kop -->
+        <div class="doc-header px-8 py-10 text-white relative">
+          <div class="relative z-10">
+            <!-- Logo bar -->
+            <div class="flex items-center justify-between mb-8">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-display font-bold text-lg">Lestarify</p>
+                  <p class="text-emerald-300 text-xs">Platform Aksi Lingkungan Cerdas</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-2">
+                  <p class="text-xs text-emerald-200">No. Blueprint</p>
+                  <p class="font-mono font-bold text-sm text-white">LST-2025-0042</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <div class="mb-6">
+              <p class="text-emerald-300 text-xs font-bold uppercase tracking-widest mb-2">Cetak Biru Lestarify</p>
+              <h1 class="font-display font-black text-2xl md:text-3xl lg:text-4xl text-white leading-tight mb-3">
+                Sistem Filtrasi Air Domestik
+                <span class="block text-emerald-300">(Zeolit & Arang Aktif)</span>
+              </h1>
+              <p class="text-emerald-200 text-sm leading-relaxed max-w-xl">
+                Solusi mitigasi limbah air deterjen rumah tangga menggunakan teknologi filtrasi bertingkat berbasis material lokal terjangkau. Divalidasi secara saintifik.
+              </p>
+            </div>
+
+            <!-- Meta tags -->
+            <div class="flex flex-wrap gap-2">
+              <span class="bg-white/15 backdrop-blur-sm border border-white/20 text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <i data-lucide="droplets" class="w-3 h-3"></i>
+                Air Domestik
+              </span>
+              <span class="bg-white/15 backdrop-blur-sm border border-white/20 text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <i data-lucide="home" class="w-3 h-3"></i>
+                Skala Rumah Tangga
+              </span>
+              <span class="bg-white/15 backdrop-blur-sm border border-white/20 text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <i data-lucide="flask-conical" class="w-3 h-3"></i>
+                Validasi Sains
+              </span>
+              <span class="bg-emerald-400/20 backdrop-blur-sm border border-emerald-300/30 text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3 h-3"></i>
+                TSS: 99,97% Efisiensi
+              </span>
+            </div>
+
+            <!-- Date/AI line -->
+            <div class="flex items-center gap-4 mt-6 pt-6 border-t border-white/10">
+              <div class="flex items-center gap-2 text-emerald-300 text-xs">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                Dibuat: 15 Juni 2025
+              </div>
+              <div class="flex items-center gap-2 text-emerald-300 text-xs">
+                <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                Dihasilkan oleh Lestarify AI
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document body -->
+        <div class="px-6 md:px-10 py-10 space-y-10">
+
+          <!-- Efficiency summary strip -->
+          <div class="fade-in delay-2 grid grid-cols-3 gap-4">
+            <div class="eff-badge rounded-2xl p-4 text-center">
+              <div class="font-display font-black text-2xl text-emerald-700">99,97%</div>
+              <div class="text-xs text-emerald-600 font-medium mt-0.5">Efisiensi TSS</div>
+            </div>
+            <div class="eff-badge rounded-2xl p-4 text-center">
+              <div class="font-display font-black text-2xl text-emerald-700">~3 Jam</div>
+              <div class="text-xs text-emerald-600 font-medium mt-0.5">Waktu Perakitan</div>
+            </div>
+            <div class="eff-badge rounded-2xl p-4 text-center">
+              <div class="font-display font-black text-2xl text-emerald-700">≤ 150rb</div>
+              <div class="text-xs text-emerald-600 font-medium mt-0.5">Estimasi Biaya</div>
+            </div>
+          </div>
+
+          <!-- ═══ MATERIAL CHECKLIST ═══ -->
+          <div class="fade-in delay-2">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+                <i data-lucide="package" class="w-5 h-5 text-emerald-700"></i>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-xl text-gray-900">Rasio Material</h2>
+                <p class="text-xs text-gray-400">Centang saat material sudah tersedia</p>
+              </div>
+              <div class="ml-auto">
+                <span id="checkCount" class="badge-green text-xs font-bold px-3 py-1 rounded-full">0 / 4</span>
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-100 rounded-full h-2 mb-6">
+              <div id="progressBar" class="progress-bar h-2" style="width: 0%"></div>
+            </div>
+
+            <div class="space-y-3">
+
+              <!-- Material 1 -->
+              <div class="material-row rounded-2xl border border-gray-100 px-5 py-4 flex items-center gap-4" onclick="toggleCheck(this, 0)">
+                <div class="check-box" id="check-0">
+                  <svg class="checkmark w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                  <span class="text-xl">🪨</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="material-label font-semibold text-gray-800 text-sm" id="label-0">Zeolit</p>
+                  <p class="text-xs text-gray-400 mt-0.5">Penyaring utama ion & surfaktan deterjen • 2 kg</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <p class="text-sm font-bold text-gray-700">2 kg</p>
+                  <p class="text-xs text-emerald-600">≈ Rp 25.000</p>
+                </div>
+              </div>
+
+              <!-- Material 2 -->
+              <div class="material-row rounded-2xl border border-gray-100 px-5 py-4 flex items-center gap-4" onclick="toggleCheck(this, 1)">
+                <div class="check-box" id="check-1">
+                  <svg class="checkmark w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                  <span class="text-xl">⬛</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="material-label font-semibold text-gray-800 text-sm" id="label-1">Arang Aktif (Activated Carbon)</p>
+                  <p class="text-xs text-gray-400 mt-0.5">Penyerap bau & warna • 1,5 kg</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <p class="text-sm font-bold text-gray-700">1,5 kg</p>
+                  <p class="text-xs text-emerald-600">≈ Rp 45.000</p>
+                </div>
+              </div>
+
+              <!-- Material 3 -->
+              <div class="material-row rounded-2xl border border-gray-100 px-5 py-4 flex items-center gap-4" onclick="toggleCheck(this, 2)">
+                <div class="check-box" id="check-2">
+                  <svg class="checkmark w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                  <span class="text-xl">🔧</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="material-label font-semibold text-gray-800 text-sm" id="label-2">Pipa PVC 4"</p>
+                  <p class="text-xs text-gray-400 mt-0.5">Badan tabung filter • panjang 80 cm, beserta sambungan</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <p class="text-sm font-bold text-gray-700">1 set</p>
+                  <p class="text-xs text-emerald-600">≈ Rp 55.000</p>
+                </div>
+              </div>
+
+              <!-- Material 4 -->
+              <div class="material-row rounded-2xl border border-gray-100 px-5 py-4 flex items-center gap-4" onclick="toggleCheck(this, 3)">
+                <div class="check-box" id="check-3">
+                  <svg class="checkmark w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
+                  <span class="text-xl">🧽</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="material-label font-semibold text-gray-800 text-sm" id="label-3">Spons Filter (Ijuk / Busa)</p>
+                  <p class="text-xs text-gray-400 mt-0.5">Filter mekanis pertama untuk partikel kasar • 2 lembar</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <p class="text-sm font-bold text-gray-700">2 lembar</p>
+                  <p class="text-xs text-emerald-600">≈ Rp 15.000</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total cost -->
+            <div class="mt-4 flex items-center justify-between px-5 py-3 bg-emerald-50 rounded-2xl border border-emerald-100">
+              <div class="flex items-center gap-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i>
+                <span class="text-sm font-semibold text-emerald-800">Total Estimasi Biaya</span>
+              </div>
+              <span class="font-display font-black text-emerald-700 text-lg">≈ Rp 140.000</span>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-dashed border-gray-200"></div>
+
+          <!-- ═══ STEP BY STEP PERAKITAN ═══ -->
+          <div class="fade-in delay-3">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+                <i data-lucide="list-ordered" class="w-5 h-5 text-emerald-700"></i>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-xl text-gray-900">Tahapan Perakitan</h2>
+                <p class="text-xs text-gray-400">Ikuti langkah-langkah berikut secara berurutan</p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+
+              <!-- Step 1 -->
+              <div class="step-card bg-white rounded-2xl border border-gray-100 p-5 flex gap-4 shadow-sm">
+                <div>
+                  <div class="step-num">1</div>
+                </div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-gray-900 text-base">Persiapan Bahan & Alat</h3>
+                    <span class="text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full flex-shrink-0 border border-gray-100">~15 menit</span>
+                  </div>
+                  <p class="text-gray-500 text-sm leading-relaxed">
+                    Siapkan semua material: zeolit, arang aktif, pipa PVC 4", spons filter, serta alat bantu seperti gergaji pipa, lem PVC, bor kecil, dan kawat kasa. Pastikan semua material bersih dari kotoran sebelum digunakan.
+                  </p>
+                  <div class="mt-3 flex items-center gap-2">
+                    <span class="text-xs bg-amber-50 text-amber-700 border border-amber-100 px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
+                      <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                      Cuci zeolit & arang aktif terlebih dahulu
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <!-- Step 2 -->
+              <div class="step-card bg-white rounded-2xl border border-gray-100 p-5 flex gap-4 shadow-sm">
+                <div>
+                  <div class="step-num">2</div>
+                </div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-gray-900 text-base">Potong & Bor Pipa PVC</h3>
+                    <span class="text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full flex-shrink-0 border border-gray-100">~20 menit</span>
+                  </div>
+                  <p class="text-gray-500 text-sm leading-relaxed">
+                    Potong pipa PVC 4" sepanjang 80 cm. Buat 8–12 lubang kecil (diameter 5 mm) di bagian bawah pipa menggunakan bor untuk saluran air keluar. Pasang dop (penutup) bawah dan lubangi tengahnya sebagai outlet air bersih.
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <!-- Step 3 -->
+              <div class="step-card bg-white rounded-2xl border border-gray-100 p-5 flex gap-4 shadow-sm">
+                <div>
+                  <div class="step-num">3</div>
+                </div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-gray-900 text-base">Susun Lapisan Filter (Bottom-Up)</h3>
+                    <span class="text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full flex-shrink-0 border border-gray-100">~30 menit</span>
+                  </div>
+                  <p class="text-gray-500 text-sm leading-relaxed">
+                    Masukkan material secara berlapis dari bawah ke atas di dalam pipa:
+                  </p>
+                  <div class="mt-3 space-y-2">
+                    <div class="flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2">
+                      <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">A</span>
+                      <span class="text-xs text-gray-600 font-medium">Lapisan 1 — Spons filter kasar (bawah) ~5 cm</span>
+                    </div>
+                    <div class="flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2">
+                      <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">B</span>
+                      <span class="text-xs text-gray-600 font-medium">Lapisan 2 — Arang Aktif ~25 cm</span>
+                    </div>
+                    <div class="flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2">
+                      <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">C</span>
+                      <span class="text-xs text-gray-600 font-medium">Lapisan 3 — Zeolit ~30 cm</span>
+                    </div>
+                    <div class="flex items-center gap-3 bg-gray-50 rounded-xl px-3 py-2">
+                      <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">D</span>
+                      <span class="text-xs text-gray-600 font-medium">Lapisan 4 — Spons filter halus (atas) ~5 cm</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <!-- Step 4 -->
+              <div class="step-card bg-white rounded-2xl border border-gray-100 p-5 flex gap-4 shadow-sm">
+                <div>
+                  <div class="step-num">4</div>
+                </div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-gray-900 text-base">Pasang Sistem & Uji Coba</h3>
+                    <span class="text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full flex-shrink-0 border border-gray-100">~30 menit</span>
+                  </div>
+                  <p class="text-gray-500 text-sm leading-relaxed">
+                    Tutup bagian atas pipa dengan kap PVC berlubang sebagai inlet (masukan air kotor). Posisikan filter secara vertikal. Alirkan air deterjen dari atas dan tampung hasilnya di bawah menggunakan ember bersih. Lakukan sirkulasi 2–3 kali untuk hasil optimal.
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <!-- Step 5 -->
+              <div class="step-card bg-white rounded-2xl border border-gray-100 p-5 flex gap-4 shadow-sm">
+                <div>
+                  <div class="step-num">5</div>
+                </div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-gray-900 text-base">Verifikasi Kualitas Air</h3>
+                    <span class="text-xs text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full flex-shrink-0 border border-gray-100">~30 menit</span>
+                  </div>
+                  <p class="text-gray-500 text-sm leading-relaxed">
+                    Periksa air hasil filtrasi secara visual: kejernihan, bau, dan warna. Gunakan kertas pH untuk mengecek kenetralan (target pH 6,5–8,5). Air hasil filter layak untuk keperluan non-konsumsi (menyiram tanaman, membersihkan lantai, dll). Ganti media filter setiap 3 bulan sekali.
+                  </p>
+                  <div class="mt-3 flex items-center gap-2">
+                    <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
+                      ✅ Target: pH 6,5–8,5 · TSS < 50 mg/L
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-connector"></div>
+
+              <!-- Step 6 -->
+              <div class="step-card rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-5 flex gap-4">
+                <div>
+                  <div class="step-num" style="background: linear-gradient(135deg, #10b981, #059669);">✓</div>
+                </div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-start justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-emerald-800 text-base">Perawatan Berkala</h3>
+                    <span class="text-xs text-emerald-600 bg-emerald-100 px-2.5 py-1 rounded-full flex-shrink-0 border border-emerald-200 font-medium">Rutin</span>
+                  </div>
+                  <p class="text-emerald-700 text-sm leading-relaxed">
+                    Bilas spons filter setiap 2 minggu. Regenerasi arang aktif dengan merendam dalam air panas setiap 1 bulan. Ganti zeolit sepenuhnya setiap 6 bulan untuk mempertahankan efisiensi filtrasi di atas 90%.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-dashed border-gray-200"></div>
+
+          <!-- ═══ SCIENTIFIC NOTES ═══ -->
+          <div class="fade-in delay-4">
+            <div class="note-box rounded-2xl p-5 flex gap-4">
+              <div class="flex-shrink-0">
+                <i data-lucide="book-open" class="w-5 h-5 text-amber-600 mt-0.5"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-amber-800 text-sm mb-2">📚 Dasar Ilmiah</h4>
+                <p class="text-amber-700 text-xs leading-relaxed">
+                  Sistem ini mengacu pada penelitian Sucipto et al. (2022) dan SNI 6989.3:2019 tentang metode uji padatan tersuspensi total air. Zeolit klinoptilolit terbukti menurunkan konsentrasi TSS hingga <strong>99,97%</strong> saat dikombinasikan dengan arang aktif tempurung kelapa pada debit aliran ≤ 0,5 L/menit. Surfaktan LAS (Linear Alkylbenzene Sulfonate) pada deterjen juga berkurang secara signifikan.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-dashed border-gray-200"></div>
+
+          <!-- ═══ ACTION BUTTONS ═══ -->
+          <div class="fade-in delay-5">
+            <h3 class="font-display font-bold text-lg text-gray-900 mb-4">Aksi Selanjutnya</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+
+              <!-- Primary: Download PDF -->
+              <button onclick="downloadPDF()" class="btn-primary-full text-white font-bold px-6 py-4 rounded-2xl shadow-lg flex items-center justify-center gap-3 text-sm group">
+                <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+                  <i data-lucide="download" class="w-5 h-5"></i>
+                </div>
+                <div class="text-left">
+                  <p class="font-bold">Unduh Blueprint (PDF)</p>
+                  <p class="text-emerald-200 text-xs font-normal">Simpan untuk referensi lapangan</p>
+                </div>
+              </button>
+
+              <!-- Secondary: Share to Community -->
+              <button onclick="shareBlueprint()" class="btn-secondary font-bold px-6 py-4 rounded-2xl flex items-center justify-center gap-3 text-sm">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center">
+                  <i data-lucide="share-2" class="w-5 h-5 text-emerald-700"></i>
+                </div>
+                <div class="text-left">
+                  <p class="font-bold text-emerald-800">Bagikan ke Komunitas</p>
+                  <p class="text-emerald-500 text-xs font-normal">Bantu sesama agen perubahan</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Tertiary actions -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+              <a href="chat.html" class="flex items-center gap-2 text-xs text-gray-500 hover:text-emerald-700 transition-colors font-medium">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Buat Blueprint Baru
+              </a>
+              <span class="text-gray-300">•</span>
+              <button onclick="window.print()" class="flex items-center gap-2 text-xs text-gray-500 hover:text-emerald-700 transition-colors font-medium">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                Cetak Halaman
+              </button>
+              <span class="text-gray-300">•</span>
+              <button onclick="copyLink()" class="flex items-center gap-2 text-xs text-gray-500 hover:text-emerald-700 transition-colors font-medium">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                Salin Tautan
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Document footer stripe -->
+        <div class="bg-gray-50 border-t border-gray-100 px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p class="text-xs text-gray-400">
+            © 2025 Lestarify — Platform Aksi Lingkungan Cerdas. Blueprint ini bersifat panduan non-komersial untuk keperluan edukasi.
+          </p>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-400">LST-2025-0042</span>
+            <span class="text-gray-300">•</span>
+            <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+              <i data-lucide="shield-check" class="w-3 h-3"></i>
+              Saintifik Tervalidasi
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back to chat -->
+      <div class="mt-8 text-center no-print">
+        <a href="chat.html" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-emerald-700 transition-colors font-medium">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Kembali ke Chat — Tanyakan Sesuatu Lagi
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-gray-900 text-white text-sm font-medium px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Berhasil!</span>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // ─── Checkbox logic ───
+    let checked = new Array(4).fill(false);
+
+    function toggleCheck(row, idx) {
+      checked[idx] = !checked[idx];
+      const box = document.getElementById('check-' + idx);
+      const label = document.getElementById('label-' + idx);
+
+      if (checked[idx]) {
+        box.classList.add('checked');
+        label.style.textDecoration = 'line-through';
+        label.style.color = '#9ca3af';
+        row.style.opacity = '0.6';
+      } else {
+        box.classList.remove('checked');
+        label.style.textDecoration = 'none';
+        label.style.color = '';
+        row.style.opacity = '1';
+      }
+
+      const count = checked.filter(Boolean).length;
+      document.getElementById('checkCount').textContent = count + ' / 4';
+      document.getElementById('progressBar').style.width = (count / 4 * 100) + '%';
+    }
+
+    // ─── Toast ───
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.style.transform = 'translateY(0)';
+      toast.style.opacity = '1';
+      setTimeout(() => {
+        toast.style.transform = 'translateY(20px)';
+        toast.style.opacity = '0';
+      }, 3000);
+    }
+
+    // ─── Buttons ───
+    function downloadPDF() {
+      showToast('Blueprint sedang diunduh...');
+      setTimeout(() => window.print(), 500);
+    }
+
+    function shareBlueprint() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Blueprint Lestarify: Sistem Filtrasi Air Domestik',
+          text: 'Cek cetak biru mitigasi limbah air deterjen ini dari Lestarify!',
+          url: window.location.href
+        });
+      } else {
+        copyLink();
+      }
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href)
+        .then(() => showToast('Tautan disalin ke clipboard!'))
+        .catch(() => showToast('Salin URL dari address bar ya!'));
+    }
+  </script>
+</body>
+</html>
